@@ -376,7 +376,9 @@ public class CnnSyntheseService {
         String client = clientFk == null ? "NULL AS client_prenom, NULL AS client_tel"
                 : "(SELECT c.first_name FROM clients c WHERE c.user_id = o." + clientFk + ") AS client_prenom, "
                 + "(SELECT u.phone FROM users u WHERE u.id = o." + clientFk + ") AS client_tel";
-        return rows("SELECT o.id, o.order_status, o.pickup_address, o.delivery_address, o.estimated_price, o.courier_type, o.created_at, "
+        // Identifiant en texte : la base Colis na Nga stocke les UUID en BINARY(16) (lus tels quels,
+        // ils s'affichaient en caractères illisibles) ; une colonne texte est gardée telle quelle.
+        return rows("SELECT CASE WHEN LENGTH(o.id) = 16 THEN BIN_TO_UUID(o.id) ELSE o.id END AS id, o.order_status, o.pickup_address, o.delivery_address, o.estimated_price, o.courier_type, o.created_at, "
                         + client + " FROM orders o WHERE o.archived = FALSE ORDER BY o.created_at DESC LIMIT 10",
                 rs -> {
                     LocalDateTime at = rs.getObject("created_at", LocalDateTime.class);

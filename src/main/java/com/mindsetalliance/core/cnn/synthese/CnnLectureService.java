@@ -340,9 +340,14 @@ public class CnnLectureService {
 
     private List<Map<String, Object>> carteCourses() {
         String clientCol = clientColumn();
-        String client = clientCol == null ? "NULL AS client_first_name, NULL AS client_phone"
+        // Nom affiché comme dans l'application : prénom et nom, sinon raison sociale (abonné), et photo.
+        String client = clientCol == null ? "NULL AS client_first_name, NULL AS client_phone, NULL AS client_name, NULL AS client_photo"
                 : "(SELECT c.first_name FROM clients c WHERE c.user_id = o." + clientCol + ") AS client_first_name, "
-                + "(SELECT cu.phone FROM users cu WHERE cu.id = o." + clientCol + ") AS client_phone";
+                + "(SELECT cu.phone FROM users cu WHERE cu.id = o." + clientCol + ") AS client_phone, "
+                + "(SELECT COALESCE(NULLIF(TRIM(CONCAT_WS(' ', c.first_name, c.last_name)), ''), "
+                + "(SELECT sc.company_name FROM subscribed_clients sc WHERE sc.client_id = c.user_id)) "
+                + "FROM clients c WHERE c.user_id = o." + clientCol + ") AS client_name, "
+                + "(SELECT cu.profile_photo_url FROM users cu WHERE cu.id = o." + clientCol + ") AS client_photo";
         String sql = "SELECT " + uid("o.id") + " AS id, " + uid("o.delivery_agent_id") + " AS agent_id, "
                 + uid("o.partner_motard_id") + " AS motard_id, " + client + ", " + """
                 o.order_status, o.courier_type, o.pickup_address, o.delivery_address,
@@ -362,6 +367,8 @@ public class CnnLectureService {
             m.put("motardId", rs.getString("motard_id"));
             m.put("clientFirstName", rs.getString("client_first_name"));
             m.put("clientPhone", rs.getString("client_phone"));
+            m.put("clientName", rs.getString("client_name"));
+            m.put("clientPhoto", rs.getString("client_photo"));
             m.put("pickupAddress", rs.getString("pickup_address"));
             m.put("deliveryAddress", rs.getString("delivery_address"));
             m.put("pickupLat", rs.getBigDecimal("pickup_latitude"));

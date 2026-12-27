@@ -88,6 +88,16 @@ public class AccessAdminService {
         if (projectId != null) {
             project = projectRepository.findById(projectId).orElseThrow(() -> new BusinessException("Projet introuvable", 404));
         }
+        // Un rôle rattaché à une branche (Colis na Nga, Call center…) s'attribue dans cette branche.
+        if (role.getBranche() != null && !role.getBranche().isBlank()) {
+            Project branche = projectRepository.findByCode(role.getBranche())
+                    .orElseThrow(() -> new BusinessException("Branche du rôle introuvable : " + role.getBranche(), 404));
+            if (project != null && !project.getId().equals(branche.getId())) {
+                throw new BusinessException("Ce rôle appartient à la branche « " + branche.getNom() + " » : il s'attribue dans cette branche.", 400);
+            }
+            project = branche;
+            projectId = branche.getId();
+        }
         if (agentRoleRepository.countAssignment(agentId, roleId, projectId) > 0) {
             throw new BusinessException("Ce rôle est déjà attribué pour ce périmètre", 409);
         }

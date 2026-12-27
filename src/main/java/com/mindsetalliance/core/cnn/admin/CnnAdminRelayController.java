@@ -106,6 +106,8 @@ public class CnnAdminRelayController {
         body.put("configured", properties.getApi().configured());
         // Le backend Colis na Nga accepte-t-il vraiment le relais ? (version déployée + MA_CORE_JWK + MA_RELAY_ENABLED)
         body.put("relayReady", properties.getApi().configured() && relayReady(jwt));
+        // Adresse publique du serveur Colis na Nga : images des repères de carte (mêmes que l'application).
+        body.put("apiBaseUrl", properties.getApi().configured() ? properties.getApi().getBaseUrl().replaceAll("/+$", "") : null);
         body.put("relayReason", readyReason);
         body.put("scopes", scopes);
         return body;
